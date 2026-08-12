@@ -1,0 +1,24 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "jp.cafri.controller"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "jp.cafri.controller"
+        minSdk 23
+        targetSdk 35
+        versionCode 34
+        versionName "0.1.0"
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+}
+
+dependencies {
+    testImplementation "junit:junit:4.13.2"
+}
