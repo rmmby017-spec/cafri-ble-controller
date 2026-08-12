@@ -23,6 +23,32 @@ This record documents validation of the renamed JA2800 BLE Controller applicatio
 
 The renamed application and application ID were tested successfully. After this test, only release version metadata and documentation were updated for `v0.1.1`; BLE protocol and control behavior were not changed.
 
+## v0.1.2 automatic-connection regression test
+
+- Date: 2026-08-13
+- Application ID: `io.github.rmmby017spec.ja2800ble`
+- App versionName: `0.1.2`
+- App versionCode: `36`
+- Android device: Samsung Galaxy S26 Ultra (`SM-S948Z`)
+- Refrigerator: JAPAN AVE. JA2800
+- Initial and final state: power OFF, configured temperature 10 C, ECO mode, voltage protection M
+
+The following checks were confirmed from application logs and valid JA2800 `F2` status responses:
+
+- [x] One scan action found the verified `WaymanBleQX` advertisement and its advertised `FFF0` service UUID.
+- [x] The app waited approximately two seconds after the first matching candidate was found.
+- [x] With one matching candidate, scanning stopped and the app connected automatically without a fixed MAC address.
+- [x] GATT connection, service discovery, notification/indication subscriptions, and status retrieval completed successfully.
+- [x] Power ON and OFF were each confirmed by a subsequent status response.
+- [x] Configured temperature changed from 10 C to 11 C and was restored to 10 C.
+- [x] MAX and ECO were each confirmed, and ECO was restored.
+- [x] Voltage protection L, H, and M were each confirmed, and M was restored.
+- [x] A normal disconnect completed with GATT status 0.
+- [x] A second scan rediscovered the refrigerator and automatically reconnected after the same discovery window.
+- [x] State retrieval after reconnection reported power OFF, configured temperature 10 C, ECO mode, and voltage protection M.
+
+The multiple-candidate fallback remains covered by deterministic unit tests and code review. It was not physically tested because only one matching refrigerator was present.
+
 ## Verified software checks
 
 - [x] ADB reported exactly one authorized `SM-S948Z` device.

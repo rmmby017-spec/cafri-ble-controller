@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.2] - 2026-08-13
+
+- Automatically connect when exactly one advertised device name matches Wayman, CAFRI, or JA2800.
+- Continue scanning for two seconds after the first candidate appears before deciding whether to connect.
+- Keep manual device selection when multiple candidates are found or automatic connection is unavailable.
+- Recognize the verified `FFF0` service UUID when it is present in advertising data.
+- Match Wayman-family names without depending on suffixes such as `QX` or `QK`.
+- Continue to discover devices dynamically without a fixed Bluetooth MAC address.
+- Validate automatic discovery, connection, service discovery, notification subscriptions, and status retrieval on a Samsung Galaxy S26 Ultra (`SM-S948Z`) and JAPAN AVE. JA2800.
+
 ## [0.1.1] - 2026-08-13
 
 - Renamed the project to JA2800 BLE Controller.

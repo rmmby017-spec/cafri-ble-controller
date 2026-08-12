@@ -23,8 +23,10 @@ import android.widget.Toast;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public final class MainActivity extends Activity implements BleClient.Listener {
     private static final int REQUEST_PERMISSIONS = 2800;
@@ -32,10 +34,12 @@ public final class MainActivity extends Activity implements BleClient.Listener {
     private static final String STATUS_WRITE_TARGET = "0xFFF4";
     private static final String FALLBACK_STATUS_WRITE_TARGET = "0xFFF1";
     private static final String STATUS_TARGET = "0xFFF4";
+    private static final long AUTO_CONNECT_DISCOVERY_WINDOW_MS = 2000;
 
     private final List<BleClient.WriteTarget> writeTargets = new ArrayList<>();
     private final List<BleClient.ScanDevice> scanDevices = new ArrayList<>();
     private final List<String> scanLabels = new ArrayList<>();
+    private final Map<String, BleClient.ScanDevice> ja2800Candidates = new LinkedHashMap<>();
     private final StringBuilder logBuffer = new StringBuilder();
     private final SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.JAPAN);
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
@@ -53,6 +57,10 @@ public final class MainActivity extends Activity implements BleClient.Listener {
     private int statusRequestGeneration;
     private int statusResponseGeneration;
     private boolean statusPolling;
+    private boolean autoConnectDecisionPending;
+    private boolean autoConnectSuppressed;
+
+    private final Runnable autoConnectDecision = this::evaluateAutoConnect;
 
     private final Runnable statusPoller = new Runnable() {
         @Override
@@ -85,6 +93,7 @@ public final class MainActivity extends Activity implements BleClient.Listener {
 
     @Override
     protected void onDestroy() {
+        cancelAutoConnectDecision();
         stopStatusPolling();
         ble.close();
         super.onDestroy();
@@ -93,6 +102,13 @@ public final class MainActivity extends Activity implements BleClient.Listener {
     @Override
     public void onDeviceFound(BleClient.ScanDevice device) {
         appendLog("scan " + device.label());
+        if (device.looksLikeJa2800Candidate()) {
+            boolean firstSighting = !ja2800Candidates.containsKey(device.address);
+            ja2800Candidates.put(device.address, device);
+            if (firstSighting) {
+                onJa2800CandidateCountChanged();
+            }
+        }
         for (int i = 0; i < scanDevices.size(); i++) {
             if (scanDevices.get(i).address.equals(device.address)) {
                 scanDevices.set(i, device);
@@ -152,7 +168,7 @@ public final class MainActivity extends Activity implements BleClient.Listener {
         scroll.addView(root);
 
         TextView title = new TextView(this);
-        title.setText("JA2800 BLE Controller 0.1.1");
+        title.setText("JA2800 BLE Controller 0.1.2");
         title.setTextSize(22);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         root.addView(title, matchWrap());
@@ -176,6 +192,7 @@ public final class MainActivity extends Activity implements BleClient.Listener {
         deviceList.setAdapter(scanAdapter);
         deviceList.setOnItemClickListener((parent, view, position, id) -> {
             if (position >= 0 && position < scanDevices.size()) {
+                cancelAutoConnectDecision();
                 ble.connect(scanDevices.get(position).device);
             }
         });
@@ -245,9 +262,46 @@ public final class MainActivity extends Activity implements BleClient.Listener {
         }
         scanDevices.clear();
         scanLabels.clear();
+        ja2800Candidates.clear();
+        cancelAutoConnectDecision();
+        autoConnectSuppressed = false;
         scanAdapter.notifyDataSetChanged();
         setStatus("スキャン中。対象機器を一覧から選んでください");
         ble.startScan();
+    }
+
+    private void onJa2800CandidateCountChanged() {
+        int count = ja2800Candidates.size();
+        if (count > 1) {
+            autoConnectSuppressed = true;
+            cancelAutoConnectDecision();
+            setStatus("JA2800候補が複数あります。一覧から選んでください");
+            return;
+        }
+        if (count == 1 && !autoConnectSuppressed && !autoConnectDecisionPending) {
+            autoConnectDecisionPending = true;
+            setStatus("JA2800候補を確認中...");
+            uiHandler.postDelayed(autoConnectDecision, AUTO_CONNECT_DISCOVERY_WINDOW_MS);
+        }
+    }
+
+    private void evaluateAutoConnect() {
+        autoConnectDecisionPending = false;
+        if (!Ja2800Discovery.shouldAutoConnect(
+                ja2800Candidates.size(), autoConnectSuppressed)) {
+            return;
+        }
+        BleClient.ScanDevice device = ja2800Candidates.values().iterator().next();
+        setStatus("JA2800候補が1台のため自動接続します: " + device.name);
+        appendLog("auto connect candidate " + device.name
+                + (device.advertisesKnownService ? " advertised-service=FFF0" : ""));
+        ble.stopScan();
+        ble.connect(device.device);
+    }
+
+    private void cancelAutoConnectDecision() {
+        uiHandler.removeCallbacks(autoConnectDecision);
+        autoConnectDecisionPending = false;
     }
 
     private Button commandButton(String label, String hex, Runnable optimisticUpdate) {

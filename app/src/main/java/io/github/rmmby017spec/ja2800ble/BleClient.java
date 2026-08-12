@@ -21,6 +21,7 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.ParcelUuid;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -53,22 +54,29 @@ final class BleClient {
         final String name;
         final String address;
         final int rssi;
+        final boolean advertisesKnownService;
 
-        ScanDevice(BluetoothDevice device, String name, String address, int rssi) {
+        ScanDevice(
+                BluetoothDevice device,
+                String name,
+                String address,
+                int rssi,
+                boolean advertisesKnownService) {
             this.device = device;
             this.name = name;
             this.address = address;
             this.rssi = rssi;
+            this.advertisesKnownService = advertisesKnownService;
         }
 
         boolean looksLikeJa2800Candidate() {
-            String lower = name.toLowerCase(Locale.US);
-            return lower.contains("wayman") || lower.contains("cafri") || lower.contains("ja2800");
+            return Ja2800Discovery.matchesCandidateName(name);
         }
 
         String label() {
             String marker = looksLikeJa2800Candidate() ? "★ " : "";
-            return marker + name + "\n" + address + "  RSSI " + rssi;
+            String serviceHint = advertisesKnownService ? "  FFF0" : "";
+            return marker + name + "\n" + address + "  RSSI " + rssi + serviceHint;
         }
     }
 
@@ -140,11 +148,19 @@ final class BleClient {
                 if (name == null || name.length() == 0) {
                     name = "名前なし";
                 }
+                List<String> serviceUuids = new ArrayList<>();
+                if (result.getScanRecord() != null
+                        && result.getScanRecord().getServiceUuids() != null) {
+                    for (ParcelUuid serviceUuid : result.getScanRecord().getServiceUuids()) {
+                        serviceUuids.add(serviceUuid.getUuid().toString());
+                    }
+                }
                 ScanDevice scanDevice = new ScanDevice(
                         result.getDevice(),
                         name,
                         result.getDevice().getAddress(),
-                        result.getRssi());
+                        result.getRssi(),
+                        Ja2800Discovery.advertisesKnownService(serviceUuids));
                 listener.onDeviceFound(scanDevice);
                 logScanRecordIfUseful(scanDevice, result);
             }

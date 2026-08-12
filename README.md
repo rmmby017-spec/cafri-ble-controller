@@ -8,7 +8,7 @@ The project was created because the official CAFRI Android application was not u
 
 ## Release status
 
-`v0.1.1` renames the project and Android application ID without changing BLE protocol or control behavior. The renamed application was validated on the documented Galaxy S26 Ultra and JA2800 combination on 2026-08-13. See the [device test record](docs/DEVICE_TEST_CHECKLIST.md) for the exact scope and limitations.
+`v0.1.2` adds automatic connection when exactly one JA2800 candidate is found. The app waits two seconds after the first candidate appears, connects automatically if the candidate remains unique, and retains manual selection when multiple candidates are present. This flow was validated on the documented Galaxy S26 Ultra and JA2800 combination on 2026-08-13. See the [device test record](docs/DEVICE_TEST_CHECKLIST.md) for the exact scope and limitations.
 
 ## Supported hardware and verified environment
 
@@ -18,17 +18,19 @@ The project was created because the official CAFRI Android application was not u
 | BLE advertising name | `WaymanBleQX` on the verified unit |
 | Android device | Samsung Galaxy S26 Ultra (`SM-S948Z`), Android 16 (API 36) |
 | Android API | Minimum 23, target 35 |
-| Current release metadata | `versionName 0.1.1`, `versionCode 35` |
-| Verified renamed app build | `versionName 0.1.0`, `versionCode 34`, application ID `io.github.rmmby017spec.ja2800ble` |
-| BLE scan-and-select flow | Verified on the documented JA2800 and Galaxy S26 Ultra |
+| Current release metadata | `versionName 0.1.2`, `versionCode 36` |
+| Verified automatic-connection build | `versionName 0.1.2`, `versionCode 36`, application ID `io.github.rmmby017spec.ja2800ble` |
+| BLE automatic connection | Verified with one `WaymanBleQX` candidate on the documented JA2800 and Galaxy S26 Ultra |
 | Other refrigerator models | Not verified; compatibility is not guaranteed |
 
 Only one refrigerator unit and one Android device are documented as verified. No claim is made about user count, broad compatibility, or other Wayman-based appliances.
 
 ## Implemented features
 
-- Scan for nearby BLE devices and let the user select the refrigerator
+- Scan for nearby BLE devices and automatically connect when exactly one JA2800 candidate remains after a two-second discovery window
+- Keep manual device selection when multiple candidates are found or automatic connection is unavailable
 - Highlight names containing `Wayman`, `CAFRI`, or `JA2800`
+- Match Wayman-family names without depending on suffixes such as `QX` or `QK`
 - Power on and off
 - Display current and configured temperature
 - Set temperature from -25 C to +20 C
@@ -83,9 +85,10 @@ The manifest declares `neverForLocation` for Bluetooth scanning on newer Android
 1. Power the JA2800 refrigerator.
 2. Open JA2800 BLE Controller and grant the requested Bluetooth permission.
 3. Tap **機器をスキャン**.
-4. Select the expected device from the list. Candidates whose advertised name contains Wayman, CAFRI, or JA2800 are marked with a star.
-5. Wait for **接続完了。操作できます**.
-6. Use the power, temperature, ECO/MAX, and voltage-protection controls.
+4. If exactly one candidate whose advertised name contains Wayman, CAFRI, or JA2800 is found, the app waits two seconds for additional candidates and then connects automatically.
+5. If multiple candidates are found, select the intended refrigerator from the list. Candidates are marked with a star.
+6. Wait for **接続完了。操作できます**.
+7. Use the power, temperature, ECO/MAX, and voltage-protection controls.
 
 Confirm the advertised name and physical device before connecting. BLE addresses and nearby device names may be visible on screen and in Android debug logs.
 
@@ -95,6 +98,7 @@ Confirm the advertised name and physical device before connecting. BLE addresses
 - Service discovery is dynamic, but command and response characteristics are identified by the short UUIDs `0xFFF1` and `0xFFF4`.
 - There is no automatic reconnect loop after a completed disconnection.
 - There is no cryptographic device authentication in the observed protocol.
+- Automatic connection uses advertising identity and does not use a fixed Bluetooth MAC address. If multiple matching candidates are present, the user must choose manually.
 - The UI applies an optimistic value after a command is queued; the next valid status response is authoritative.
 - The protocol documentation is based only on behavior represented by this implementation. Unknown bytes remain undocumented.
 
