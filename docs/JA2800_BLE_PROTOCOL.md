@@ -1,6 +1,6 @@
 # JA2800 BLE protocol notes
 
-This document records only behavior represented by the CAFRI BLE Controller source. It is not a manufacturer specification. Unknown bytes are intentionally labeled `Unknown`.
+This document records only behavior represented by the JA2800 BLE Controller source. It is not a manufacturer specification. Unknown bytes are intentionally labeled `Unknown`.
 
 ## Transport
 

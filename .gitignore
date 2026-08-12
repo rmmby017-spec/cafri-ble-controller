@@ -23,6 +23,9 @@ google-services.json
 .env.*
 *.log
 captures/
+device-test-evidence/
+test-evidence/
+**/*logcat*.txt
 .externalNativeBuild/
 .cxx/
 .DS_Store

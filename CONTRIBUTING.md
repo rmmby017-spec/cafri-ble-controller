@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping make CAFRI BLE Controller safer and more useful.
+Thank you for helping make JA2800 BLE Controller safer and more useful.
 
 ## Ground rules
 

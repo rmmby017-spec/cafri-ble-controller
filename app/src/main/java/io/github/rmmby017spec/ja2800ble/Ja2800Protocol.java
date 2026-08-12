@@ -1,4 +1,4 @@
-package jp.cafri.controller;
+package io.github.rmmby017spec.ja2800ble;
 
 import java.util.Locale;
 

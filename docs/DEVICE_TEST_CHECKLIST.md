@@ -1,27 +1,33 @@
-# Galaxy S26 Ultra / JA2800 device test record
+# JA2800 BLE Controller device test record
 
-This record documents the physical-device validation performed before the initial `v0.1.0` release. Do not publish refrigerator MAC addresses, Android device serial numbers, or unredacted Bluetooth logs.
+This record documents validation of the renamed JA2800 BLE Controller application before the `v0.1.1` release. Do not publish refrigerator MAC addresses, Android device serial numbers, screenshots containing device addresses, or unredacted Bluetooth logs.
 
 ## Test record
 
 - Date: 2026-08-13
 - Test method: Maintainer-assisted ADB and UIAutomator automation
+- Application name: JA2800 BLE Controller
+- Application ID: `io.github.rmmby017spec.ja2800ble`
 - App versionName: `0.1.0`
 - App versionCode: `34`
-- App build: Debug APK installed as an update without clearing app data
+- App build: Debug APK installed as a separate application alongside the legacy application ID
 - Android device: Samsung Galaxy S26 Ultra (`SM-S948Z`)
 - Android version: Android 16 (API 36)
 - Refrigerator: JAPAN AVE. JA2800
-- Software checks: 32 PASS
+- Total checks: 36
+- Software-verifiable checks: 34 PASS
 - Failures: 0
-- Final refrigerator state: power OFF, configured temperature 10 C, ECO mode, voltage protection M
+- Not verified: 2 physical checks
+- Initial refrigerator state: power ON, configured temperature 10 C, ECO mode, voltage protection M
+- Final refrigerator state: power ON, configured temperature 10 C, ECO mode, voltage protection M
 
-The test was performed before the initial Git commit. No BLE, UI, or protocol source was changed after the tested APK was built; only release documentation and metadata were updated for publication.
+The renamed application and application ID were tested successfully. After this test, only release version metadata and documentation were updated for `v0.1.1`; BLE protocol and control behavior were not changed.
 
 ## Verified software checks
 
 - [x] ADB reported exactly one authorized `SM-S948Z` device.
-- [x] CAFRI BLE Controller `0.1.0` (`versionCode 34`) was installed.
+- [x] JA2800 BLE Controller `0.1.0` (`versionCode 34`) with application ID `io.github.rmmby017spec.ja2800ble` was installed.
+- [x] The legacy `jp.cafri.controller` application remained installed and its data was not cleared.
 - [x] The application started without crashing or producing an ANR.
 - [x] Required Bluetooth scan and connect permissions were granted.
 - [x] BLE scanning started from the application.
@@ -51,7 +57,8 @@ The test was performed before the initial Git commit. No BLE, UI, or protocol so
 - [x] A fresh scan rediscovered the same `WaymanBleQX` candidate.
 - [x] Reconnection, service discovery, subscriptions, and state retrieval succeeded.
 - [x] Power OFF was sent and a subsequent JA2800 status frame reported power OFF.
-- [x] The app exited without continued reconnect activity; logcat contained no CAFRI crash, ANR, Java exception, SecurityException, or non-zero GATT error.
+- [x] The initial power ON, configured temperature 10 C, ECO mode, and voltage-protection M state was restored and reported.
+- [x] The app exited without continued reconnect activity; logcat contained no JA2800 BLE Controller crash, ANR, Java exception, SecurityException, or non-zero GATT error.
 
 ## Not verified by ADB
 

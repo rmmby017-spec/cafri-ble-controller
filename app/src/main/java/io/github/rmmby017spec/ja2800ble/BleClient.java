@@ -1,4 +1,4 @@
-package jp.cafri.controller;
+package io.github.rmmby017spec.ja2800ble;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
@@ -61,13 +61,13 @@ final class BleClient {
             this.rssi = rssi;
         }
 
-        boolean looksLikeCafri() {
+        boolean looksLikeJa2800Candidate() {
             String lower = name.toLowerCase(Locale.US);
             return lower.contains("wayman") || lower.contains("cafri") || lower.contains("ja2800");
         }
 
         String label() {
-            String marker = looksLikeCafri() ? "★ " : "";
+            String marker = looksLikeJa2800Candidate() ? "★ " : "";
             return marker + name + "\n" + address + "  RSSI " + rssi;
         }
     }
@@ -163,7 +163,7 @@ final class BleClient {
     }
 
     private void logScanRecordIfUseful(ScanDevice device, ScanResult result) {
-        if (!device.looksLikeCafri() || result.getScanRecord() == null) {
+        if (!device.looksLikeJa2800Candidate() || result.getScanRecord() == null) {
             return;
         }
 

@@ -1,6 +1,6 @@
-# CAFRI BLE Controller
+# JA2800 BLE Controller
 
-CAFRI BLE Controller is an unofficial Android BLE client for controlling a JAPAN AVE. JA2800 portable refrigerator.
+JA2800 BLE Controller is an unofficial Android BLE client for controlling a JAPAN AVE. JA2800 portable refrigerator.
 
 The project was created because the official CAFRI Android application was not usable on the maintainer's newer Android device. This is an independent implementation and contains no source code, APK, XAPK, DEX, extracted resource, or other file from the official application.
 
@@ -8,7 +8,7 @@ The project was created because the official CAFRI Android application was not u
 
 ## Release status
 
-`v0.1.0` is the initial open-source release. Its BLE scan-and-select flow and implemented controls were validated on the documented Galaxy S26 Ultra and JA2800 combination on 2026-08-13. See the [device test record](docs/DEVICE_TEST_CHECKLIST.md) for the exact scope and limitations.
+`v0.1.1` renames the project and Android application ID without changing BLE protocol or control behavior. The renamed application was validated on the documented Galaxy S26 Ultra and JA2800 combination on 2026-08-13. See the [device test record](docs/DEVICE_TEST_CHECKLIST.md) for the exact scope and limitations.
 
 ## Supported hardware and verified environment
 
@@ -18,7 +18,8 @@ The project was created because the official CAFRI Android application was not u
 | BLE advertising name | `WaymanBleQX` on the verified unit |
 | Android device | Samsung Galaxy S26 Ultra (`SM-S948Z`), Android 16 (API 36) |
 | Android API | Minimum 23, target 35 |
-| Verified app build | `versionName 0.1.0`, `versionCode 34` |
+| Current release metadata | `versionName 0.1.1`, `versionCode 35` |
+| Verified renamed app build | `versionName 0.1.0`, `versionCode 34`, application ID `io.github.rmmby017spec.ja2800ble` |
 | BLE scan-and-select flow | Verified on the documented JA2800 and Galaxy S26 Ultra |
 | Other refrigerator models | Not verified; compatibility is not guaranteed |
 
@@ -80,7 +81,7 @@ The manifest declares `neverForLocation` for Bluetooth scanning on newer Android
 ## Usage
 
 1. Power the JA2800 refrigerator.
-2. Open CAFRI BLE Controller and grant the requested Bluetooth permission.
+2. Open JA2800 BLE Controller and grant the requested Bluetooth permission.
 3. Tap **機器をスキャン**.
 4. Select the expected device from the list. Candidates whose advertised name contains Wayman, CAFRI, or JA2800 are marked with a star.
 5. Wait for **接続完了。操作できます**.

@@ -2,7 +2,7 @@
 
 ## Supported version
 
-Only the latest source on the default branch will be considered for security fixes after public development begins. No public release line exists yet.
+The latest `0.1.x` release and the latest source on the default branch are considered for security fixes.
 
 ## Reporting a vulnerability
 

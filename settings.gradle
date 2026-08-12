@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "CafriBleController"
+rootProject.name = "Ja2800BleController"
 include ":app"

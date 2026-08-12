@@ -30,7 +30,7 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
         android:icon="@drawable/ic_launcher"
-        android:label="CAFRI BLE">
+        android:label="JA2800 BLE Controller">
         <activity
             android:name=".MainActivity"
             android:exported="true">

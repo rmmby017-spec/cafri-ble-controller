@@ -1,4 +1,4 @@
-package jp.cafri.controller;
+package io.github.rmmby017spec.ja2800ble;
 
 import android.Manifest;
 import android.app.Activity;
@@ -152,7 +152,7 @@ public final class MainActivity extends Activity implements BleClient.Listener {
         scroll.addView(root);
 
         TextView title = new TextView(this);
-        title.setText("CAFRI BLE Controller 0.1.0");
+        title.setText("JA2800 BLE Controller 0.1.1");
         title.setTextSize(22);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         root.addView(title, matchWrap());
@@ -498,7 +498,7 @@ public final class MainActivity extends Activity implements BleClient.Listener {
     }
 
     private void appendLog(String text) {
-        Log.d("CafriBle", text);
+        Log.d("Ja2800Ble", text);
         String line = timeFormat.format(new Date()) + "  " + text + "\n";
         logBuffer.append(line);
         int overflow = logBuffer.length() - 24000;

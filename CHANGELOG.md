@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.1] - 2026-08-13
+
+- Renamed the project to JA2800 BLE Controller.
+- Changed the Android application ID to `io.github.rmmby017spec.ja2800ble`.
+- Revalidated JA2800 BLE functionality on a Samsung Galaxy S26 Ultra (`SM-S948Z`).
+- Recorded 34 software-verifiable device checks as passed, with no failures.
+- Advanced Android release metadata to `versionName 0.1.1` and `versionCode 35`.
+- Made no BLE protocol or control behavior changes.
+
 ## [0.1.0] - 2026-08-13
 
 Initial open-source release.
